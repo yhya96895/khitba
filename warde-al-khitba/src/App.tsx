@@ -19,7 +19,7 @@ type OpeningPhase = "hidden" | "together" | "idle"
 
 export default function App() {
   const reducedMotion = useReducedMotion()
-  const { play, toggleMute, muted, musicAvailable } = useCeremonyMusic()
+  const { play } = useCeremonyMusic()
 
   const [showDetails, setShowDetails] = useState(false)
   const [videoPhaseDone, setVideoPhaseDone] = useState(false)
@@ -78,9 +78,9 @@ export default function App() {
       onSequenceVideoStart: () => {
         scheduleCeremonyText()
         sequenceRef.current?.playFromStart()
-        play()
+        play({ restart: true })
       },
-      onInvitationReveal: () => play(),
+      onInvitationReveal: () => {},
     }),
     [play, scheduleCeremonyText],
   )
@@ -138,10 +138,7 @@ export default function App() {
   return (
     <>
       <Controls
-        muted={muted}
-        musicAvailable={musicAvailable}
         showDetails={showDetails}
-        onToggleMute={toggleMute}
         onReplay={() => {
           requestAnimationFrame(() => runTimeline())
         }}
@@ -214,7 +211,7 @@ export default function App() {
               setNeedsTap(false)
               scheduleCeremonyText()
               sequenceRef.current?.playFromStart()
-              play()
+              play({ restart: true })
             }}
           >
             اضغط لتشغيل الدعوة
@@ -243,25 +240,14 @@ export default function App() {
 }
 
 function Controls({
-  onToggleMute,
-  muted,
-  musicAvailable,
   onReplay,
   showDetails,
 }: {
-  onToggleMute: () => void
-  muted: boolean
-  musicAvailable: boolean
   onReplay: () => void
   showDetails: boolean
 }) {
   return (
     <div className="controls">
-      {musicAvailable && (
-        <button type="button" onClick={onToggleMute}>
-          {muted ? invitation.ui.unmute : invitation.ui.mute}
-        </button>
-      )}
       {showDetails && (
         <button type="button" onClick={onReplay}>
           {invitation.ui.replay}

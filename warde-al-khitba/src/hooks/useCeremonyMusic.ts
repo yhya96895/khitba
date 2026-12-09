@@ -2,10 +2,14 @@ import { Howl } from "howler"
 import { useCallback, useEffect, useRef, useState } from "react"
 import { invitation } from "../content/invitation.ar"
 
+type PlayOptions = {
+  restart?: boolean
+}
+
 export function useCeremonyMusic() {
   const howlRef = useRef<Howl | null>(null)
   const pendingPlayRef = useRef(false)
-  const [muted, setMuted] = useState(false)
+  const pendingRestartRef = useRef(false)
   const [musicAvailable, setMusicAvailable] = useState(false)
 
   const startSec = invitation.ceremonyAudioStartSec
@@ -15,18 +19,20 @@ export function useCeremonyMusic() {
       const soundId = howl.play()
       if (soundId === undefined) return
 
-      const seekToStart = () => {
-        howl.seek(startSec, soundId)
-      }
-
-      seekToStart()
-      howl.once("play", seekToStart, soundId)
+      howl.once(
+        "play",
+        () => {
+          howl.seek(startSec, soundId)
+        },
+        soundId,
+      )
     },
     [startSec],
   )
 
   useEffect(() => {
     pendingPlayRef.current = false
+    pendingRestartRef.current = false
     const howl = new Howl({
       src: [invitation.ceremonyAudio],
       loop: false,
@@ -35,10 +41,12 @@ export function useCeremonyMusic() {
       preload: true,
       onload: () => {
         setMusicAvailable(true)
-        if (pendingPlayRef.current) beginPlayback(howl)
+        if (pendingPlayRef.current) {
+          if (pendingRestartRef.current) howl.stop()
+          beginPlayback(howl)
+        }
       },
       onloaderror: () => setMusicAvailable(false),
-      onend: () => beginPlayback(howl),
     })
     howlRef.current = howl
     return () => {
@@ -46,22 +54,19 @@ export function useCeremonyMusic() {
     }
   }, [beginPlayback, startSec])
 
-  const play = useCallback(() => {
-    pendingPlayRef.current = true
-    const howl = howlRef.current
-    if (!howl || howl.state() !== "loaded") return
-    howl.stop()
-    beginPlayback(howl)
-  }, [beginPlayback])
+  const play = useCallback(
+    (options?: PlayOptions) => {
+      const restart = options?.restart ?? false
+      pendingPlayRef.current = true
+      pendingRestartRef.current = restart
+      const howl = howlRef.current
+      if (!howl || howl.state() !== "loaded") return
+      if (howl.playing() && !restart) return
+      if (restart) howl.stop()
+      beginPlayback(howl)
+    },
+    [beginPlayback],
+  )
 
-  const toggleMute = useCallback(() => {
-    const howl = howlRef.current
-    setMuted((m) => {
-      const next = !m
-      howl?.mute(next)
-      return next
-    })
-  }, [])
-
-  return { play, toggleMute, muted, musicAvailable }
+  return { play, musicAvailable }
 }
