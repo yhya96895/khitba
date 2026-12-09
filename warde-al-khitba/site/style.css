@@ -16,9 +16,9 @@
   --couple-name-lift: 1.15cm;
   --couple-heart-mid-y: 0.82em;
   /** قص حواف الفيديو لإخفاء شعار LUMA — يعمل على iPhone (clip-path) */
-  --video-inset-top: 9%;
-  --video-inset-bottom: 10%;
-  --video-inset-x: 3%;
+  --video-inset-top: 5%;
+  --video-inset-bottom: 5.5%;
+  --video-inset-x: 1%;
 }
 
 *,
