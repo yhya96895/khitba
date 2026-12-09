@@ -20,19 +20,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: warde-al-khitba/package-lock.json
-
-      - name: Install and build
+      - name: Assemble static site
         working-directory: warde-al-khitba
-        env:
-          BASE_URL: /khitba/
         run: |
-          npm ci
-          npm run build
+          rm -rf dist
+          mkdir -p dist
+          cp -r site/. dist/
+          cp -r public/. dist/
 
       - uses: actions/upload-pages-artifact@v3
         with:

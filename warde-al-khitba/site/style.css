@@ -1,0 +1,576 @@
+@import url("https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700&display=swap");
+
+:root {
+  --gold: #c9a227;
+  --gold-bright: #f4e4a6;
+  --text-cream: #fff8f0;
+  --font-ui: "Cairo", system-ui, sans-serif;
+  --font-poetry: "Amiri", serif;
+  --hero-text-top: calc(clamp(2rem, 10vh, 4.5rem) - 1cm);
+  --invite-hero-top: calc(var(--hero-text-top) + 0.2cm);
+  --invite-closing-top: calc(52% - 2cm);
+  /** فوق رأس كلٍّ — عدّل حسب الفيديو */
+  --couple-head-top: calc(54% - 4cm);
+  --groom-name-x: 68%;
+  --bride-name-x: 32%;
+  --couple-name-lift: 1.15cm;
+  --couple-heart-mid-y: 0.82em;
+  /** قص حواف الفيديو لإخفاء شعار LUMA — يعمل على iPhone (clip-path) */
+  --video-inset-top: 9%;
+  --video-inset-bottom: 10%;
+  --video-inset-x: 3%;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  direction: rtl;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  min-height: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  font-family: var(--font-ui);
+  background: #000;
+  color: var(--text-cream);
+  -webkit-font-smoothing: antialiased;
+}
+
+.is-hidden {
+  display: none !important;
+}
+
+.stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #000;
+}
+
+.video-crop-shell {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background: #000;
+}
+
+.sequence-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+  clip-path: inset(
+    var(--video-inset-top) var(--video-inset-x) var(--video-inset-bottom)
+      var(--video-inset-x)
+  );
+  -webkit-clip-path: inset(
+    var(--video-inset-top) var(--video-inset-x) var(--video-inset-bottom)
+      var(--video-inset-x)
+  );
+  opacity: 0;
+  transition: opacity 0.42s ease-in-out;
+  pointer-events: none;
+}
+
+.sequence-video--active {
+  opacity: 1;
+  z-index: 1;
+}
+
+.opening-script {
+  position: absolute;
+  top: var(--hero-text-top);
+  left: 50%;
+  z-index: 15;
+  transform: translateX(-50%);
+  width: min(96vw, 32rem);
+  padding: 0 0.5rem;
+  text-align: center;
+  pointer-events: none;
+  transition: opacity 1s ease, transform 1s ease;
+}
+
+.bismillah-hero,
+.quran-aya {
+  margin: 0;
+  font-family: var(--font-poetry);
+  font-weight: 700;
+  color: var(--gold-bright);
+  text-shadow:
+    0 0 32px rgba(0, 0, 0, 0.85),
+    0 4px 24px rgba(0, 0, 0, 0.9),
+    0 0 12px rgba(201, 162, 39, 0.35);
+}
+
+.opening-line {
+  animation: openingLineIn 0.75s ease both;
+}
+
+@keyframes openingLineIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.opening-script--idle {
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+.bismillah-hero {
+  font-size: clamp(2rem, 9.5vw, 3.75rem);
+  line-height: 1.45;
+}
+
+.quran-aya {
+  font-size: clamp(1.15rem, 4.8vw, 1.9rem);
+  line-height: 1.85;
+}
+
+.bismillah-hero + .quran-aya {
+  margin-top: clamp(0.75rem, 3vh, 1.25rem);
+}
+
+.invite-hero {
+  position: absolute;
+  top: var(--invite-hero-top);
+  left: 50%;
+  z-index: 15;
+  transform: translateX(-50%);
+  width: min(99vw, 44rem);
+  padding: 0 0.35rem;
+  text-align: center;
+  pointer-events: none;
+}
+
+.invite-hero--after-video .invite-hero-line {
+  text-shadow:
+    0 0 32px rgba(0, 0, 0, 0.85),
+    0 4px 24px rgba(0, 0, 0, 0.95),
+    0 0 12px rgba(201, 162, 39, 0.4);
+}
+
+.invite-hero-line {
+  margin: 0;
+  font-family: var(--font-poetry);
+  font-weight: 700;
+  color: var(--gold-bright);
+  font-size: clamp(1.9rem, 7.6vw, 3.1rem);
+  line-height: 1.35;
+  white-space: nowrap;
+  text-shadow:
+    0 0 32px rgba(0, 0, 0, 0.85),
+    0 4px 24px rgba(0, 0, 0, 0.9),
+    0 0 12px rgba(201, 162, 39, 0.35);
+}
+
+.invite-closing-hero {
+  position: absolute;
+  left: 50%;
+  top: var(--invite-closing-top);
+  z-index: 15;
+  width: min(99vw, 44rem);
+  margin: 0;
+  padding: 0 0.35rem;
+  text-align: center;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.invite-closing-hero--after-video .invite-hero-line {
+  text-shadow:
+    0 0 32px rgba(0, 0, 0, 0.85),
+    0 4px 24px rgba(0, 0, 0, 0.95),
+    0 0 12px rgba(201, 162, 39, 0.4);
+}
+
+.couple-names-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 16;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.couple-name {
+  position: absolute;
+  top: calc(var(--couple-head-top) - var(--couple-name-lift));
+  margin: 0;
+  padding: 0.08em 0.45rem 0.22em;
+  font-family: var(--font-poetry);
+  font-weight: 700;
+  font-size: clamp(1.85rem, 8.2vw, 3.2rem);
+  line-height: 1.4;
+  color: var(--gold-bright);
+  text-align: center;
+  white-space: nowrap;
+  max-width: 44vw;
+  overflow: visible;
+  transform: translate(-50%, -100%);
+  box-sizing: content-box;
+  text-shadow:
+    0 0 28px rgba(0, 0, 0, 0.9),
+    0 3px 18px rgba(0, 0, 0, 0.95),
+    0 0 10px rgba(201, 162, 39, 0.45);
+  animation: coupleNameIn 0.75s ease both;
+}
+
+.couple-name--groom {
+  left: var(--groom-name-x);
+  padding-bottom: 0.28em;
+}
+
+.couple-name-heart {
+  position: absolute;
+  left: calc((var(--groom-name-x) + var(--bride-name-x)) / 2);
+  top: calc(var(--couple-head-top) - var(--couple-name-lift) - var(--couple-heart-mid-y));
+  transform: translate(-50%, -50%);
+  font-size: clamp(1.6rem, 6.5vw, 2.55rem);
+  line-height: 1;
+  color: var(--gold-bright);
+  text-shadow:
+    0 0 28px rgba(0, 0, 0, 0.9),
+    0 3px 18px rgba(0, 0, 0, 0.95),
+    0 0 10px rgba(201, 162, 39, 0.45);
+  animation:
+    coupleHeartIn 0.75s ease both,
+    heartBeat 1.2s ease-in-out 0.9s infinite;
+}
+
+.couple-name--bride {
+  left: var(--bride-name-x);
+  animation-delay: 0.12s;
+}
+
+@keyframes coupleNameIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, calc(-100% + 12px));
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -100%);
+  }
+}
+
+@keyframes coupleHeartIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, calc(-50% + 10px)) scale(0.85);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+@keyframes heartBeat {
+  0%,
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+  }
+  15% {
+    transform: translate(-50%, -50%) scale(1.2);
+  }
+  30% {
+    transform: translate(-50%, -50%) scale(1);
+  }
+  45% {
+    transform: translate(-50%, -50%) scale(1.12);
+  }
+  60% {
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+.tap-to-play {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 20;
+  transform: translate(-50%, -50%);
+  padding: 0.85rem 1.5rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 248, 240, 0.4);
+  background: rgba(0, 0, 0, 0.65);
+  color: var(--text-cream);
+  font-family: var(--font-ui);
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.tap-to-play--cover {
+  inset: 0;
+  left: 0;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  transform: none;
+  border-radius: 0;
+  border: none;
+  background: rgba(0, 0, 0, 0.92);
+  font-size: 1.15rem;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.invitation-screen {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding: clamp(1rem, 4vw, 2rem) 1rem calc(1.5rem + 2cm);
+  text-align: center;
+  pointer-events: none;
+}
+
+.invitation-screen [data-scene] {
+  opacity: 0;
+}
+
+.invitation-screen--after-video {
+  background: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.55) 0%,
+    rgba(0, 0, 0, 0.25) 45%,
+    transparent 70%
+  );
+  pointer-events: auto;
+}
+
+.invitation-screen:not(.invitation-screen--after-video) [data-scene] {
+  opacity: 0 !important;
+  pointer-events: none;
+}
+
+.details-btn {
+  font-family: var(--font-ui);
+  font-size: clamp(1rem, 3.8vw, 1.2rem);
+  font-weight: 600;
+  margin-top: 0.25rem;
+  padding: 0.72rem 1.75rem;
+  border-radius: 999px;
+  border: 1px solid rgba(244, 228, 166, 0.5);
+  background: rgba(15, 30, 22, 0.65);
+  color: var(--text-cream);
+  cursor: pointer;
+  backdrop-filter: blur(4px);
+}
+
+.details-panel {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(1rem, 4vw, 2rem);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.55s ease, visibility 0.55s;
+}
+
+.details-panel.visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.details-panel-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-color: #3d5a45;
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+}
+
+/* إبراز الورد والحديقة مع إبقاء النص واضحاً */
+.details-panel-bg::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 8% 92%, rgba(220, 120, 160, 0.28) 0%, transparent 38%),
+    radial-gradient(circle at 92% 88%, rgba(210, 100, 140, 0.26) 0%, transparent 36%),
+    radial-gradient(circle at 50% 78%, rgba(100, 160, 110, 0.12) 0%, transparent 50%);
+  pointer-events: none;
+}
+
+.details-panel-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.38) 0%,
+    rgba(0, 0, 0, 0.1) 38%,
+    rgba(0, 0, 0, 0.22) 62%,
+    rgba(0, 0, 0, 0.42) 100%
+  );
+  pointer-events: none;
+}
+
+.details-panel .details-close,
+.details-panel .details-card {
+  position: relative;
+  z-index: 1;
+}
+
+.details-close {
+  position: absolute;
+  top: clamp(0.75rem, 3vh, 1.25rem);
+  left: clamp(0.75rem, 3vw, 1.25rem);
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid rgba(244, 228, 166, 0.45);
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(6px);
+  color: var(--gold-bright);
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.details-card {
+  max-width: min(96vw, 24rem);
+  width: 100%;
+  text-align: center;
+  padding: clamp(1.5rem, 5vw, 2.25rem) clamp(1.25rem, 4vw, 1.75rem);
+  border: 1px solid rgba(244, 228, 166, 0.42);
+  border-radius: 16px;
+  background: rgba(0, 0, 0, 0.32);
+  backdrop-filter: blur(8px);
+  box-shadow:
+    0 12px 48px rgba(0, 0, 0, 0.55),
+    inset 0 0 0 1px rgba(255, 248, 240, 0.06);
+}
+
+.details-ornament {
+  margin: 0 0 0.35rem;
+  font-size: 1.35rem;
+  color: var(--gold-bright);
+  opacity: 0.9;
+  text-shadow: 0 0 16px rgba(201, 162, 39, 0.45);
+}
+
+.details-card h2 {
+  font-family: var(--font-poetry);
+  font-weight: 700;
+  font-size: clamp(1.75rem, 7vw, 2.65rem);
+  line-height: 1.35;
+  margin: 0 0 0.35rem;
+  color: var(--gold-bright);
+  text-shadow:
+    0 0 32px rgba(0, 0, 0, 0.85),
+    0 4px 24px rgba(0, 0, 0, 0.9),
+    0 0 12px rgba(201, 162, 39, 0.35);
+}
+
+.details-card .subtitle {
+  font-family: var(--font-poetry);
+  font-size: clamp(1rem, 3.5vw, 1.2rem);
+  color: var(--text-cream);
+  opacity: 0.92;
+  margin: 0 0 1rem;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.85);
+}
+
+.details-card dl {
+  margin: 0;
+  text-align: right;
+}
+
+.details-card dt {
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--gold);
+  margin-top: 0.85rem;
+  letter-spacing: 0.02em;
+}
+
+.details-card dd {
+  margin: 0.2rem 0 0;
+  font-family: var(--font-poetry);
+  font-size: clamp(1.05rem, 3.6vw, 1.2rem);
+  line-height: 1.55;
+  color: var(--text-cream);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.8);
+}
+
+.details-card .map-btn {
+  display: inline-block;
+  margin-top: 1.35rem;
+  padding: 0.72rem 1.75rem;
+  border-radius: 999px;
+  border: 1px solid rgba(244, 228, 166, 0.55);
+  background: rgba(15, 30, 22, 0.72);
+  color: var(--gold-bright);
+  font-family: var(--font-ui);
+  font-size: clamp(0.95rem, 3.2vw, 1.05rem);
+  font-weight: 600;
+  text-decoration: none;
+  backdrop-filter: blur(4px);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.75);
+}
+
+.controls {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 100;
+  display: flex;
+  gap: 0.45rem;
+  flex-direction: row-reverse;
+}
+
+.controls button {
+  font-family: var(--font-ui);
+  font-size: 0.75rem;
+  padding: 0.35rem 0.65rem;
+  border: 1px solid rgba(255, 248, 240, 0.25);
+  background: rgba(15, 25, 40, 0.8);
+  color: var(--text-cream);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .details-panel {
+    transition: none;
+  }
+
+  .couple-name-heart {
+    animation: coupleHeartIn 0.75s ease both;
+  }
+}

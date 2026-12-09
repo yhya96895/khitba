@@ -1,0 +1,251 @@
+(() => {
+  const C = window.INVITATION
+  const $ = (id) => document.getElementById(id)
+
+  const videoA = $("video-a")
+  const videoB = $("video-b")
+  let activeVideo = videoA
+  let standbyVideo = videoB
+  let ceremonyAudio = null
+  let ceremonyTimers = []
+  let videosRunning = false
+
+  function show(el) {
+    el.classList.remove("is-hidden")
+  }
+
+  function hide(el) {
+    el.classList.add("is-hidden")
+  }
+
+  function clearCeremonyTimers() {
+    ceremonyTimers.forEach((id) => clearTimeout(id))
+    ceremonyTimers = []
+  }
+
+  function fillCopy() {
+    document.title = C.siteName
+    $("text-opening").textContent = C.opening
+    $("text-verse").textContent = C.verse
+    $("text-invite").textContent = C.invitationLine
+    $("text-closing").textContent = C.invitationClosing
+    $("text-groom").textContent = C.groomName
+    $("text-bride").textContent = C.brideName
+    $("start-btn").textContent = C.ui.start
+    $("replay-btn").textContent = C.ui.replay
+    $("details-btn").textContent = C.ui.detailsBtn
+    $("details-title").textContent = `${C.groomName} و${C.brideName}`
+    $("details-bg").style.backgroundImage = `url(${C.detailsBackground})`
+    $("ev-hijri").textContent = C.event.hijriDate
+    $("ev-gregorian").textContent = C.event.gregorianDate
+    $("ev-time").textContent = C.event.time
+    $("ev-venue").innerHTML = `${C.event.venue}<br />${C.event.city}`
+    const map = $("ev-map")
+    map.href = C.event.mapUrl
+    map.textContent = C.event.mapLabel
+  }
+
+  function waitCanPlay(video) {
+    return new Promise((resolve, reject) => {
+      if (video.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA) {
+        resolve()
+        return
+      }
+      const onReady = () => {
+        cleanup()
+        resolve()
+      }
+      const onError = () => {
+        cleanup()
+        reject(new Error("video error"))
+      }
+      const cleanup = () => {
+        video.removeEventListener("canplay", onReady)
+        video.removeEventListener("error", onError)
+      }
+      video.addEventListener("canplay", onReady, { once: true })
+      video.addEventListener("error", onError, { once: true })
+    })
+  }
+
+  async function prepareVideo(video, src, startSec) {
+    const resolved = new URL(src, location.href).href
+    if (video.src !== resolved) {
+      video.src = src
+      video.load()
+    }
+    await waitCanPlay(video)
+    video.currentTime = startSec
+    await new Promise((resolve) => {
+      if (Math.abs(video.currentTime - startSec) < 0.1) resolve()
+      else video.addEventListener("seeked", () => resolve(), { once: true })
+    })
+    await video.play()
+  }
+
+  async function crossfadeTo(src, startSec) {
+    await prepareVideo(standbyVideo, src, startSec)
+    standbyVideo.classList.add("sequence-video--active")
+    activeVideo.classList.remove("sequence-video--active")
+    activeVideo.pause()
+    const prev = activeVideo
+    activeVideo = standbyVideo
+    standbyVideo = prev
+  }
+
+  function waitUntil(video, endSec, useEnded) {
+    return new Promise((resolve) => {
+      if (useEnded) {
+        video.addEventListener(
+          "ended",
+          () => {
+            resolve()
+          },
+          { once: true },
+        )
+        return
+      }
+      const tick = () => {
+        if (video.currentTime >= endSec) {
+          video.pause()
+          video.removeEventListener("timeupdate", tick)
+          resolve()
+        }
+      }
+      video.addEventListener("timeupdate", tick)
+    })
+  }
+
+  async function runVideoSequence() {
+    if (videosRunning) return
+    videosRunning = true
+    const { first, second, third, secondEndSec, thirdStartSec, thirdEndSec } = C.videos
+
+    try {
+      activeVideo.classList.add("sequence-video--active")
+      standbyVideo.classList.remove("sequence-video--active")
+      await prepareVideo(activeVideo, first, 0)
+      void prepareVideo(standbyVideo, second, 0).catch(() => {})
+
+      await waitUntil(activeVideo, 0, true)
+      await crossfadeTo(second, 0)
+      await waitUntil(activeVideo, secondEndSec, false)
+      await crossfadeTo(third, thirdStartSec)
+      await waitUntil(activeVideo, thirdEndSec, false)
+    } catch {
+      /* continue to details even if a clip fails */
+    }
+
+    videosRunning = false
+    onVideosComplete()
+  }
+
+  function startAudio(restart) {
+    if (!ceremonyAudio) {
+      ceremonyAudio = new Audio(C.audio)
+      ceremonyAudio.preload = "auto"
+    }
+    if (restart) ceremonyAudio.pause()
+    ceremonyAudio.currentTime = C.audioStartSec
+    const playAttempt = ceremonyAudio.play()
+    if (playAttempt && typeof playAttempt.catch === "function") {
+      playAttempt.catch(() => {})
+    }
+  }
+
+  function scheduleOpeningText() {
+    clearCeremonyTimers()
+    const opening = $("opening-script")
+    const invite = $("invite-hero")
+    const couple = $("couple-layer")
+    const closing = $("invite-closing")
+    const { openingTogetherMs, openingFadeMs, namesAfterInviteMs, closingAfterNamesMs } = C.timing
+
+    hide(invite)
+    hide(couple)
+    hide(closing)
+    show(opening)
+    opening.classList.remove("opening-script--idle")
+
+    const inviteAt = openingTogetherMs + openingFadeMs
+    const namesAt = inviteAt + namesAfterInviteMs
+
+    ceremonyTimers.push(
+      setTimeout(() => opening.classList.add("opening-script--idle"), openingTogetherMs),
+    )
+    ceremonyTimers.push(
+      setTimeout(() => {
+        hide(opening)
+        show(invite)
+      }, inviteAt),
+    )
+    ceremonyTimers.push(setTimeout(() => show(couple), namesAt))
+    ceremonyTimers.push(
+      setTimeout(() => show(closing), namesAt + closingAfterNamesMs),
+    )
+  }
+
+  function onVideosComplete() {
+    $("invitation-screen").classList.add("invitation-screen--after-video")
+    $("invite-hero").classList.add("invite-hero--after-video")
+    $("invite-closing").classList.add("invite-closing-hero--after-video")
+    show($("details-btn"))
+    show($("replay-bar"))
+    $("details-btn").style.opacity = "1"
+  }
+
+  function resetUi() {
+    clearCeremonyTimers()
+    $("invitation-screen").classList.remove("invitation-screen--after-video")
+    $("invite-hero").classList.remove("invite-hero--after-video")
+    $("invite-closing").classList.remove("invite-closing-hero--after-video")
+    hide($("opening-script"))
+    hide($("invite-hero"))
+    hide($("couple-layer"))
+    hide($("invite-closing"))
+    hide($("details-btn"))
+    hide($("replay-bar"))
+    closeDetails()
+    activeVideo.pause()
+    standbyVideo.pause()
+  }
+
+  function beginCeremony(restart) {
+    hide($("start-btn"))
+    startAudio(restart)
+    scheduleOpeningText()
+    void runVideoSequence()
+  }
+
+  function openDetails() {
+    const panel = $("details-panel")
+    panel.classList.add("visible")
+    panel.setAttribute("aria-hidden", "false")
+  }
+
+  function closeDetails() {
+    const panel = $("details-panel")
+    panel.classList.remove("visible")
+    panel.setAttribute("aria-hidden", "true")
+  }
+
+  function init() {
+    fillCopy()
+
+    $("start-btn").addEventListener("click", () => beginCeremony(true))
+    $("replay-btn").addEventListener("click", () => {
+      resetUi()
+      beginCeremony(true)
+    })
+    $("details-btn").addEventListener("click", openDetails)
+    $("details-close").addEventListener("click", closeDetails)
+
+    show($("start-btn"))
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init)
+  } else {
+    init()
+  }
+})()

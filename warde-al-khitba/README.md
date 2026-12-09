@@ -1,40 +1,30 @@
 # يحيى وشهد (warde-al-khitba)
 
-دعوة ويب بالعربية: فيديوهات المشهد، بسم الله، ثم نص الدعوة وتفاصيل الحفل.
+دعوة خطوبة — **موقع HTML بسيط** (بدون React).
 
-## معاينة
+## تعديل المحتوى
+
+[`site/config.js`](site/config.js) — النصوص، التواريخ، مسارات الفيديو والصوت.
+
+## المحتوى (ملفات)
+
+- فيديو: [`public/assets/video/`](public/assets/video/) — `1.mp4`, `2.mp4`, `3.mp4`
+- صوت: [`public/assets/audio/1.mp3`](public/assets/audio/1.mp3)
+- خلفية التفاصيل: `public/assets/details-garden.jpg`
+
+## معاينة محلية
 
 ```bash
-cd ~/Projects/warde-al-khitba
-npm install
+cd warde-al-khitba
 npm run dev
 ```
 
-افتح **http://localhost:5173/** (لا تستخدم Go Live).
-
-## المحتوى
-
-[`src/content/invitation.ar.ts`](src/content/invitation.ar.ts)
-
-## الفيديوهات
-
-[`public/assets/video/`](public/assets/video/) — `1.mp4`, `2.mp4`, `3.mp4`
-
-## خلفية صفحة التفاصيل
-
-خلفية الحديقة والنافورة: `public/assets/details-garden.jpg`  
-المسار في [`invitation.ar.ts`](src/content/invitation.ar.ts) → `detailsBackground`
-
-## الموسيقى (اختياري)
-
-1. ضع `ceremony.mp3` في [`public/assets/audio/`](public/assets/audio/)  
-2. المسار في `invitation.ar.ts` → `ceremonyAudio`  
-
-تبدأ بعد انتهاء الفيديوهات؛ بدون ملف لا يظهر زر الكتم.
+افتح **http://localhost:5173/**
 
 ## البناء
 
 ```bash
 npm run build
-npm run preview
 ```
+
+ينسخ `site/` + `public/` إلى `dist/` — هذا ما يُنشر على GitHub Pages.
