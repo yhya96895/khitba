@@ -9,6 +9,14 @@
   let ceremonyAudio = null
   let ceremonyTimers = []
   let videosRunning = false
+  let audioStarted = false
+
+  function isMobile() {
+    return (
+      window.matchMedia("(pointer: coarse)").matches ||
+      /iPhone|iPad|iPod|Android/i.test(navigator.userAgent)
+    )
+  }
 
   function show(el) {
     el.classList.remove("is-hidden")
@@ -35,15 +43,6 @@
       document.addEventListener("touchstart", unlock, { once: true, passive: true, capture: true })
     })
     await video.play()
-  }
-
-  function unlockAudioOnFirstTouch() {
-    const unlock = () => {
-      document.removeEventListener("touchstart", unlock, true)
-      if (ceremonyAudio?.paused) startAudio(false)
-      if (activeVideo.paused && videosRunning) void playVideoWithRetries(activeVideo)
-    }
-    document.addEventListener("touchstart", unlock, { passive: true, capture: true })
   }
 
   function clearCeremonyTimers() {
@@ -120,7 +119,6 @@
     await seekVideo(video, startSec)
   }
 
-  /** Load next clip on the hidden video while the current one plays (no black gap). */
   function prefetchClip(video, src, startSec) {
     void loadVideoToTime(video, src, startSec).catch(() => {})
   }
@@ -195,9 +193,33 @@
     if (restart) ceremonyAudio.pause()
     ceremonyAudio.currentTime = C.audioStartSec
     const playAttempt = ceremonyAudio.play()
-    if (playAttempt && typeof playAttempt.catch === "function") {
-      playAttempt.catch(() => {})
+    if (playAttempt && typeof playAttempt.then === "function") {
+      playAttempt
+        .then(() => {
+          audioStarted = true
+        })
+        .catch(() => {})
+    } else {
+      audioStarted = true
     }
+  }
+
+  /** iPhone requires play() inside the touch handler — call this from events only. */
+  function startAudioFromUserGesture() {
+    if (audioStarted && ceremonyAudio && !ceremonyAudio.paused) return
+    startAudio(true)
+  }
+
+  function bindMobileAudioUnlock() {
+    const unlock = () => {
+      document.removeEventListener("touchstart", unlock, true)
+      document.removeEventListener("touchend", unlock, true)
+      document.removeEventListener("click", unlock, true)
+      startAudioFromUserGesture()
+    }
+    document.addEventListener("touchstart", unlock, { capture: true, passive: true })
+    document.addEventListener("touchend", unlock, { capture: true, passive: true })
+    document.addEventListener("click", unlock, { capture: true })
   }
 
   function scheduleOpeningText() {
@@ -242,6 +264,7 @@
 
   function resetUi() {
     videosRunning = false
+    audioStarted = false
     clearCeremonyTimers()
     $("invitation-screen").classList.remove("invitation-screen--after-video")
     $("invite-hero").classList.remove("invite-hero--after-video")
@@ -257,8 +280,8 @@
     standbyVideo.pause()
   }
 
-  function beginCeremony(restart) {
-    startAudio(restart)
+  function beginCeremony(restart, options = { withAudio: true }) {
+    if (options.withAudio) startAudio(restart)
     scheduleOpeningText()
     void runVideoSequence()
   }
@@ -277,16 +300,41 @@
 
   function init() {
     fillCopy()
+    const mobile = isMobile()
+
+    if (mobile) {
+      document.documentElement.classList.add("is-mobile")
+      bindMobileAudioUnlock()
+    }
+
+    const stage = document.querySelector(".stage")
+    if (stage) {
+      stage.addEventListener(
+        "touchstart",
+        () => {
+          startAudioFromUserGesture()
+        },
+        { passive: true, capture: true },
+      )
+    }
 
     $("replay-btn").addEventListener("click", () => {
       resetUi()
-      beginCeremony(true)
+      beginCeremony(true, { withAudio: true })
     })
-    $("details-btn").addEventListener("click", openDetails)
+
+    $("details-btn").addEventListener("click", () => {
+      startAudioFromUserGesture()
+      openDetails()
+    })
+
     $("details-close").addEventListener("click", closeDetails)
 
-    unlockAudioOnFirstTouch()
-    beginCeremony(false)
+    if (mobile) {
+      beginCeremony(false, { withAudio: false })
+    } else {
+      beginCeremony(false, { withAudio: true })
+    }
   }
 
   if (document.readyState === "loading") {

@@ -24,9 +24,9 @@
 
 @media (pointer: coarse) {
   :root {
-    /* هواتف — قص أقوى لإخفاء شعار LUMA */
-    --video-inset-top: 10%;
-    --video-inset-bottom: 11%;
+    /* هواتف — قص عمودي إضافي (~1 سم) لإخفاء شعار LUMA */
+    --video-inset-top: calc(10% + 1cm);
+    --video-inset-bottom: calc(11% + 1cm);
   }
 }
 
@@ -67,6 +67,11 @@ body {
 
 .is-hidden {
   display: none !important;
+}
+
+/* هواتف — مساحة لمس أوضح تحت النص */
+.is-mobile .invitation-screen--after-video {
+  padding-bottom: calc(1.5rem + 2.5cm);
 }
 
 .stage {
