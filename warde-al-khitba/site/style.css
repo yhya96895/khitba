@@ -15,10 +15,9 @@
   --bride-name-x: 32%;
   --couple-name-lift: 1.15cm;
   --couple-heart-mid-y: 0.82em;
-  /** قص حواف الفيديو لإخفاء شعار LUMA — يعمل على iPhone (clip-path) */
+  /** قص عمودي فقط (أعلى/أسفل) لإخفاء شعار LUMA */
   --video-inset-top: 7%;
   --video-inset-bottom: 8%;
-  --video-inset-x: 1.5%;
   /* نفس صورة صفحة التفاصيل — يُحدَّث أيضاً من config.js */
   --stage-bg-image: url("assets/details-garden.jpg");
 }
@@ -28,7 +27,6 @@
     /* هواتف — قص أقوى لإخفاء شعار LUMA */
     --video-inset-top: 10%;
     --video-inset-bottom: 11%;
-    --video-inset-x: 2%;
   }
 }
 
@@ -133,6 +131,22 @@ body {
   pointer-events: none;
 }
 
+/* يذوّب حواف الفيديو في خلفية الحديقة */
+.video-crop-shell::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 90% 84% at 50% 48%,
+    transparent 42%,
+    rgba(61, 90, 69, 0.18) 68%,
+    rgba(45, 70, 52, 0.45) 88%,
+    rgba(35, 58, 42, 0.62) 100%
+  );
+}
+
 .sequence-video {
   position: absolute;
   inset: 0;
@@ -141,13 +155,21 @@ body {
   object-fit: contain;
   object-position: center center;
   background: transparent;
-  clip-path: inset(
-    var(--video-inset-top) var(--video-inset-x) var(--video-inset-bottom)
-      var(--video-inset-x)
+  clip-path: inset(var(--video-inset-top) 0 var(--video-inset-bottom) 0);
+  -webkit-clip-path: inset(var(--video-inset-top) 0 var(--video-inset-bottom) 0);
+  -webkit-mask-image: radial-gradient(
+    ellipse 98% 92% at 50% 50%,
+    #000 48%,
+    rgba(0, 0, 0, 0.94) 62%,
+    rgba(0, 0, 0, 0.55) 78%,
+    transparent 100%
   );
-  -webkit-clip-path: inset(
-    var(--video-inset-top) var(--video-inset-x) var(--video-inset-bottom)
-      var(--video-inset-x)
+  mask-image: radial-gradient(
+    ellipse 98% 92% at 50% 50%,
+    #000 48%,
+    rgba(0, 0, 0, 0.94) 62%,
+    rgba(0, 0, 0, 0.55) 78%,
+    transparent 100%
   );
   opacity: 0;
   transition: opacity 0.55s ease-in-out;
