@@ -10,6 +10,7 @@
     <meta name="description" content="دعوة خطوبة — يحيى وشهد" />
     <title>يحيى وشهد</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="assets/details-garden.jpg" as="image" />
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
@@ -18,6 +19,14 @@
     </div>
 
     <main class="stage">
+      <div class="stage-garden" aria-hidden="true">
+        <img
+          class="stage-garden-img"
+          src="assets/details-garden.jpg"
+          alt=""
+          decoding="async"
+        />
+      </div>
       <div class="video-crop-shell" aria-hidden="true">
         <video
           id="video-a"

@@ -19,6 +19,8 @@
   --video-inset-top: 7%;
   --video-inset-bottom: 8%;
   --video-inset-x: 1.5%;
+  /* نفس صورة صفحة التفاصيل — يُحدَّث أيضاً من config.js */
+  --stage-bg-image: url("assets/details-garden.jpg");
 }
 
 @media (pointer: coarse) {
@@ -38,6 +40,11 @@
 
 html {
   direction: rtl;
+  background-color: #3d5a45;
+  background-image: var(--stage-bg-image, none);
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
 }
 
 html,
@@ -76,16 +83,29 @@ body {
   background-repeat: no-repeat;
 }
 
-.video-crop-shell {
+/* خلفية الحديقة — دائماً خلف الفيديو */
+.stage-garden {
   position: absolute;
   inset: 0;
   z-index: 0;
   overflow: hidden;
-  background-color: #3d5a45;
-  background-image: var(--stage-bg-image, none);
-  background-size: cover;
-  background-position: center center;
-  background-repeat: no-repeat;
+  pointer-events: none;
+}
+
+.stage-garden-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+}
+
+.video-crop-shell {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  background: transparent;
+  pointer-events: none;
 }
 
 .sequence-video {
@@ -95,6 +115,11 @@ body {
   height: 100%;
   object-fit: cover;
   object-position: center center;
+  background-color: #3d5a45;
+  background-image: var(--stage-bg-image, none);
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
   clip-path: inset(
     var(--video-inset-top) var(--video-inset-x) var(--video-inset-bottom)
       var(--video-inset-x)
