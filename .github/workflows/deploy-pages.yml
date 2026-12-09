@@ -20,13 +20,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
       - name: Assemble static site
         working-directory: warde-al-khitba
-        run: |
-          rm -rf dist
-          mkdir -p dist
-          cp -r site/. dist/
-          cp -r public/. dist/
+        env:
+          GITHUB_SHA: ${{ github.sha }}
+        run: node scripts/build-static.mjs
 
       - uses: actions/upload-pages-artifact@v3
         with:
