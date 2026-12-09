@@ -46,7 +46,11 @@
     $("replay-btn").textContent = C.ui.replay
     $("details-btn").textContent = C.ui.detailsBtn
     $("details-title").textContent = `${C.groomName} و${C.brideName}`
-    $("details-bg").style.backgroundImage = `url(${C.detailsBackground})`
+    const detailsBg = `url("${C.detailsBackground}")`
+    $("details-bg").style.backgroundImage = detailsBg
+    $("details-panel").style.backgroundImage = detailsBg
+    const preloadGarden = new Image()
+    preloadGarden.src = C.detailsBackground
     $("ev-hijri").textContent = C.event.hijriDate
     $("ev-gregorian").textContent = C.event.gregorianDate
     $("ev-time").textContent = C.event.time
