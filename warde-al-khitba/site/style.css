@@ -83,7 +83,7 @@ body {
       var(--video-inset-x)
   );
   opacity: 0;
-  transition: opacity 0.42s ease-in-out;
+  transition: opacity 0.55s ease-in-out;
   pointer-events: none;
 }
 
@@ -363,6 +363,13 @@ body {
     transparent 70%
   );
   pointer-events: auto;
+}
+
+.invitation-screen--after-video .details-btn {
+  display: inline-block !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  animation: openingLineIn 0.75s ease both;
 }
 
 .invitation-screen:not(.invitation-screen--after-video) [data-scene] {

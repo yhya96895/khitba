@@ -68,41 +68,49 @@
     })
   }
 
-  async function prepareVideo(video, src, startSec) {
+  async function seekVideo(video, startSec) {
+    video.pause()
+    video.currentTime = startSec
+    await new Promise((resolve) => {
+      if (Math.abs(video.currentTime - startSec) < 0.1) resolve()
+      else video.addEventListener("seeked", () => resolve(), { once: true })
+    })
+  }
+
+  async function loadVideoToTime(video, src, startSec) {
     const resolved = new URL(src, location.href).href
     if (video.src !== resolved) {
       video.src = src
       video.load()
     }
     await waitCanPlay(video)
-    video.currentTime = startSec
-    await new Promise((resolve) => {
-      if (Math.abs(video.currentTime - startSec) < 0.1) resolve()
-      else video.addEventListener("seeked", () => resolve(), { once: true })
-    })
-    await video.play()
+    await seekVideo(video, startSec)
+  }
+
+  /** Load next clip on the hidden video while the current one plays (no black gap). */
+  function prefetchClip(video, src, startSec) {
+    void loadVideoToTime(video, src, startSec).catch(() => {})
   }
 
   async function crossfadeTo(src, startSec) {
-    await prepareVideo(standbyVideo, src, startSec)
-    standbyVideo.classList.add("sequence-video--active")
-    activeVideo.classList.remove("sequence-video--active")
-    activeVideo.pause()
-    const prev = activeVideo
-    activeVideo = standbyVideo
-    standbyVideo = prev
+    const incoming = standbyVideo
+    const outgoing = activeVideo
+
+    await loadVideoToTime(incoming, src, startSec)
+    await incoming.play()
+
+    incoming.classList.add("sequence-video--active")
+    outgoing.classList.remove("sequence-video--active")
+    outgoing.pause()
+
+    activeVideo = incoming
+    standbyVideo = outgoing
   }
 
   function waitUntil(video, endSec, useEnded) {
     return new Promise((resolve) => {
       if (useEnded) {
-        video.addEventListener(
-          "ended",
-          () => {
-            resolve()
-          },
-          { once: true },
-        )
+        video.addEventListener("ended", () => resolve(), { once: true })
         return
       }
       const tick = () => {
@@ -122,22 +130,28 @@
     const { first, second, third, secondEndSec, thirdStartSec, thirdEndSec } = C.videos
 
     try {
+      activeVideo = videoA
+      standbyVideo = videoB
       activeVideo.classList.add("sequence-video--active")
       standbyVideo.classList.remove("sequence-video--active")
-      await prepareVideo(activeVideo, first, 0)
-      void prepareVideo(standbyVideo, second, 0).catch(() => {})
+
+      await loadVideoToTime(activeVideo, first, 0)
+      prefetchClip(standbyVideo, second, 0)
+      await activeVideo.play()
 
       await waitUntil(activeVideo, 0, true)
       await crossfadeTo(second, 0)
+
+      prefetchClip(standbyVideo, third, thirdStartSec)
       await waitUntil(activeVideo, secondEndSec, false)
       await crossfadeTo(third, thirdStartSec)
       await waitUntil(activeVideo, thirdEndSec, false)
     } catch {
-      /* continue to details even if a clip fails */
+      /* still show details if a clip fails */
+    } finally {
+      videosRunning = false
+      onVideosComplete()
     }
-
-    videosRunning = false
-    onVideosComplete()
   }
 
   function startAudio(restart) {
@@ -191,10 +205,10 @@
     $("invite-closing").classList.add("invite-closing-hero--after-video")
     show($("details-btn"))
     show($("replay-bar"))
-    $("details-btn").style.opacity = "1"
   }
 
   function resetUi() {
+    videosRunning = false
     clearCeremonyTimers()
     $("invitation-screen").classList.remove("invitation-screen--after-video")
     $("invite-hero").classList.remove("invite-hero--after-video")
