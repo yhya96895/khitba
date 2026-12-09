@@ -18,6 +18,18 @@
     el.classList.add("is-hidden")
   }
 
+  function waitForFirstTouch() {
+    return new Promise((resolve) => {
+      const unlock = () => {
+        document.removeEventListener("touchstart", unlock)
+        document.removeEventListener("click", unlock)
+        resolve()
+      }
+      document.addEventListener("touchstart", unlock, { once: true, passive: true })
+      document.addEventListener("click", unlock, { once: true })
+    })
+  }
+
   function clearCeremonyTimers() {
     ceremonyTimers.forEach((id) => clearTimeout(id))
     ceremonyTimers = []
@@ -31,7 +43,6 @@
     $("text-closing").textContent = C.invitationClosing
     $("text-groom").textContent = C.groomName
     $("text-bride").textContent = C.brideName
-    $("start-btn").textContent = C.ui.start
     $("replay-btn").textContent = C.ui.replay
     $("details-btn").textContent = C.ui.detailsBtn
     $("details-title").textContent = `${C.groomName} و${C.brideName}`
@@ -137,7 +148,12 @@
 
       await loadVideoToTime(activeVideo, first, 0)
       prefetchClip(standbyVideo, second, 0)
-      await activeVideo.play()
+      try {
+        await activeVideo.play()
+      } catch {
+        await waitForFirstTouch()
+        await activeVideo.play()
+      }
 
       await waitUntil(activeVideo, 0, true)
       await crossfadeTo(second, 0)
@@ -225,7 +241,6 @@
   }
 
   function beginCeremony(restart) {
-    hide($("start-btn"))
     startAudio(restart)
     scheduleOpeningText()
     void runVideoSequence()
@@ -246,7 +261,6 @@
   function init() {
     fillCopy()
 
-    $("start-btn").addEventListener("click", () => beginCeremony(true))
     $("replay-btn").addEventListener("click", () => {
       resetUi()
       beginCeremony(true)
@@ -254,7 +268,7 @@
     $("details-btn").addEventListener("click", openDetails)
     $("details-close").addEventListener("click", closeDetails)
 
-    show($("start-btn"))
+    beginCeremony(false)
   }
 
   if (document.readyState === "loading") {

@@ -37,7 +37,6 @@ window.INVITATION = {
     mapLabel: "الموقع على الخريطة",
   },
   ui: {
-    start: "اضغط لفتح الدعوة",
     replay: "إعادة العرض",
     detailsBtn: "تفاصيل الحفل",
   },

@@ -9,10 +9,6 @@
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
-    <button type="button" id="start-btn" class="tap-to-play tap-to-play--cover">
-      اضغط لفتح الدعوة
-    </button>
-
     <div class="controls is-hidden" id="replay-bar">
       <button type="button" id="replay-btn">إعادة العرض</button>
     </div>
@@ -23,10 +19,19 @@
           id="video-a"
           class="sequence-video sequence-video--active"
           playsinline
+          webkit-playsinline
+          muted
+          autoplay
+          preload="auto"
+        ></video>
+        <video
+          id="video-b"
+          class="sequence-video"
+          playsinline
+          webkit-playsinline
           muted
           preload="auto"
         ></video>
-        <video id="video-b" class="sequence-video" playsinline muted preload="auto"></video>
       </div>
 
       <div id="opening-script" class="opening-script is-hidden" aria-live="polite">
