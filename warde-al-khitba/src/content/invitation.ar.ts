@@ -14,7 +14,8 @@ export const invitation = {
   /** خلفية صفحة التفاصيل — ضع الملف في public/assets/ */
   detailsBackground: "/assets/details-garden.jpg",
   /** موسيقى الخلفية — ضع الملف في public/assets/audio/ */
-  ceremonyAudio: "/assets/audio/ceremony.mp3",
+  ceremonyAudio: "/assets/audio/1.mp3",
+  ceremonyAudioStartSec: 9,
   event: {
     hijriDate: "التاريخ الهجري — للتعديل",
     gregorianDate: "التاريخ الميلادي — للتعديل",
