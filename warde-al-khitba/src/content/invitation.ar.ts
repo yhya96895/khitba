@@ -1,3 +1,5 @@
+import { assetUrl } from "../assetUrl"
+
 /**
  * كل النصوص العربية والبيانات — عدّل هذا الملف دون لمس الكود.
  */
@@ -12,9 +14,9 @@ export const invitation = {
   invitationLine: "بكلّ فرح وسرور يدعوكم",
   invitationClosing: "لحضور حفل خطوبتهما",
   /** خلفية صفحة التفاصيل — ضع الملف في public/assets/ */
-  detailsBackground: "/assets/details-garden.jpg",
+  detailsBackground: assetUrl("assets/details-garden.jpg"),
   /** موسيقى الخلفية — ضع الملف في public/assets/audio/ */
-  ceremonyAudio: "/assets/audio/1.mp3",
+  ceremonyAudio: assetUrl("assets/audio/1.mp3"),
   ceremonyAudioStartSec: 9,
   event: {
     hijriDate: "التاريخ الهجري — للتعديل",

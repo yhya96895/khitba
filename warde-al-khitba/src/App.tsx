@@ -6,12 +6,13 @@ import {
 import { invitation } from "./content/invitation.ar"
 import { useCeremonyMusic } from "./hooks/useCeremonyMusic"
 import { useReducedMotion } from "./hooks/useReducedMotion"
+import { assetUrl } from "./assetUrl"
 import { CEREMONY_TIMING } from "./ceremonyTiming"
 import { buildMasterTimeline, onVideosComplete, revealAfterVideos } from "./timeline/masterTimeline"
 
-const VIDEO_1 = "/assets/video/1.mp4"
-const VIDEO_2 = "/assets/video/2.mp4"
-const VIDEO_3 = "/assets/video/3.mp4"
+const VIDEO_1 = assetUrl("assets/video/1.mp4")
+const VIDEO_2 = assetUrl("assets/video/2.mp4")
+const VIDEO_3 = assetUrl("assets/video/3.mp4")
 /** 4:30 → second clip stops at 4.5 seconds */
 const VIDEO_2_END_SEC = 4.5
 /** third clip: play only from 9s to 10s */
