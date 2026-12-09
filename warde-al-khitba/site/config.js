@@ -28,12 +28,11 @@ window.INVITATION = {
     closingAfterNamesMs: 650,
   },
   event: {
-    hijriDate: "التاريخ الهجري — للتعديل",
-    gregorianDate: "التاريخ الميلادي — للتعديل",
-    time: "الساعة — للتعديل",
-    venue: "اسم القاعة أو المكان",
-    city: "المدينة",
-    mapUrl: "https://maps.google.com",
+    gregorianDate: "26.12.2026",
+    time: " 15:00 - 21:00 ",
+    venue: "Saal Dr.Ziyad Al Chiriki",
+    city: "Leipzig",
+    mapUrl: "https://www.google.com/maps/place/Klinik+für+kosmetisch+-+plastische+Chirurgie+%26+ästhetische+Lasermedizin+-+Prof.+h.c.+syr.+Dr.+med.+Ziyad+Al+Chiriki/@51.3342814,12.3668868,17z/data=!3m1!4b1!4m6!3m5!1s0x47a6f82813ee14fb:0xc5f6bebca7f2fdf4!8m2!3d51.3342814!4d12.3668868!16s%2Fg%2F1tfbrxk0?entry=ttu&g_ep=EgoyMDI2MTIwNi4wIKXMDSoASAFQAw%3D%3D",
     mapLabel: "الموقع على الخريطة",
   },
   ui: {
