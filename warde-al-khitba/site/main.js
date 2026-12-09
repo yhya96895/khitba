@@ -70,7 +70,6 @@
     $("start-gate").style.backgroundImage = detailsBg
     const preloadGarden = new Image()
     preloadGarden.src = C.detailsBackground
-    $("ev-hijri").textContent = C.event.hijriDate
     $("ev-gregorian").textContent = C.event.gregorianDate
     $("ev-time").textContent = C.event.time
     $("ev-venue").innerHTML = `${C.event.venue}<br />${C.event.city}`
