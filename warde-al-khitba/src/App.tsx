@@ -7,17 +7,14 @@ import { invitation } from "./content/invitation.ar"
 import { useCeremonyMusic } from "./hooks/useCeremonyMusic"
 import { useReducedMotion } from "./hooks/useReducedMotion"
 import { assetUrl } from "./assetUrl"
-import { CEREMONY_TIMING } from "./ceremonyTiming"
+import { CEREMONY_TIMING, VIDEO_CLIPS } from "./ceremonyTiming"
 import { buildMasterTimeline, onVideosComplete, revealAfterVideos } from "./timeline/masterTimeline"
 
 const VIDEO_1 = assetUrl("assets/video/1.mp4")
 const VIDEO_2 = assetUrl("assets/video/2.mp4")
 const VIDEO_3 = assetUrl("assets/video/3.mp4")
-/** 4:30 → second clip stops at 4.5 seconds */
-const VIDEO_2_END_SEC = 4.5
-/** third clip: play only from 9s to 10s */
-const VIDEO_3_START_SEC = 9
-const VIDEO_3_END_SEC = 10
+const { secondEndSec: VIDEO_2_END_SEC, thirdStartSec: VIDEO_3_START_SEC, thirdEndSec: VIDEO_3_END_SEC } =
+  VIDEO_CLIPS
 type OpeningPhase = "hidden" | "together" | "idle"
 
 export default function App() {
@@ -81,6 +78,7 @@ export default function App() {
       onSequenceVideoStart: () => {
         scheduleCeremonyText()
         sequenceRef.current?.playFromStart()
+        play()
       },
       onInvitationReveal: () => play(),
     }),
@@ -216,6 +214,7 @@ export default function App() {
               setNeedsTap(false)
               scheduleCeremonyText()
               sequenceRef.current?.playFromStart()
+              play()
             }}
           >
             اضغط لتشغيل الدعوة

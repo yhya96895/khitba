@@ -4,38 +4,55 @@ import { invitation } from "../content/invitation.ar"
 
 export function useCeremonyMusic() {
   const howlRef = useRef<Howl | null>(null)
+  const pendingPlayRef = useRef(false)
   const [muted, setMuted] = useState(false)
   const [musicAvailable, setMusicAvailable] = useState(false)
 
   const startSec = invitation.ceremonyAudioStartSec
 
+  const beginPlayback = useCallback(
+    (howl: Howl) => {
+      const soundId = howl.play()
+      if (soundId === undefined) return
+
+      const seekToStart = () => {
+        howl.seek(startSec, soundId)
+      }
+
+      seekToStart()
+      howl.once("play", seekToStart, soundId)
+    },
+    [startSec],
+  )
+
   useEffect(() => {
+    pendingPlayRef.current = false
     const howl = new Howl({
       src: [invitation.ceremonyAudio],
       loop: false,
       volume: 0.55,
       html5: true,
-      onload: () => setMusicAvailable(true),
-      onloaderror: () => setMusicAvailable(false),
-      onend: () => {
-        howl.seek(startSec)
-        howl.play()
+      preload: true,
+      onload: () => {
+        setMusicAvailable(true)
+        if (pendingPlayRef.current) beginPlayback(howl)
       },
+      onloaderror: () => setMusicAvailable(false),
+      onend: () => beginPlayback(howl),
     })
     howlRef.current = howl
     return () => {
       howl.unload()
     }
-  }, [startSec])
+  }, [beginPlayback, startSec])
 
   const play = useCallback(() => {
+    pendingPlayRef.current = true
     const howl = howlRef.current
-    if (!howl || !musicAvailable) return
-    if (!howl.playing()) {
-      howl.seek(startSec)
-      howl.play()
-    }
-  }, [musicAvailable, startSec])
+    if (!howl || howl.state() !== "loaded") return
+    howl.stop()
+    beginPlayback(howl)
+  }, [beginPlayback])
 
   const toggleMute = useCallback(() => {
     const howl = howlRef.current

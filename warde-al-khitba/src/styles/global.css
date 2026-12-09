@@ -59,6 +59,8 @@ body {
   height: 100%;
   object-fit: cover;
   object-position: center center;
+  transform: scale(0.9);
+  transform-origin: center center;
 }
 
 .opening-script {
