@@ -11,8 +11,8 @@
   --invite-closing-top: calc(52% - 2cm);
   /** فوق رأس كلٍّ — عدّل حسب الفيديو */
   --couple-head-top: calc(54% - 4cm);
-  --groom-name-x: 68%;
-  --bride-name-x: 32%;
+  --groom-name-x: 32%;
+  --bride-name-x: 68%;
   --couple-name-lift: 1.15cm;
   --couple-heart-mid-y: 0.82em;
   /** قص عمودي فقط (أعلى/أسفل) لإخفاء شعار LUMA */
@@ -35,8 +35,8 @@ html.is-mobile {
   --invite-hero-top: calc(var(--hero-text-top) + 0.1cm);
   --invite-closing-top: calc(49% - 1.25cm);
   --couple-head-top: calc(51% - 2.75cm);
-  --groom-name-x: 66%;
-  --bride-name-x: 34%;
+  --groom-name-x: 34%;
+  --bride-name-x: 66%;
   --couple-name-lift: 0.95cm;
 }
 
