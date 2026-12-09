@@ -32,7 +32,6 @@ export default function App() {
   const tlRef = useRef<gsap.core.Timeline | null>(null)
   const sequenceRef = useRef<SequenceVideoPlayerHandle>(null)
   const ceremonyTimersRef = useRef<ReturnType<typeof setTimeout>[]>([])
-
   const invitationScreenRef = useRef<HTMLDivElement>(null)
   const detailsBtnRef = useRef<HTMLButtonElement>(null)
 
@@ -78,7 +77,7 @@ export default function App() {
       onSequenceVideoStart: () => {
         scheduleCeremonyText()
         sequenceRef.current?.playFromStart()
-        play({ restart: true })
+        play()
       },
       onInvitationReveal: () => {},
     }),
@@ -116,10 +115,11 @@ export default function App() {
       setCoupleNamesVisible(true)
       setClosingVisible(true)
       tlRef.current = revealAfterVideos(timelineRefs())
+      play()
     } else {
       tl.play(0)
     }
-  }, [clearCeremonyTimers, reducedMotion, timelineRefs])
+  }, [clearCeremonyTimers, play, reducedMotion, timelineRefs])
 
   useEffect(() => {
     document.title = invitation.siteName
@@ -140,6 +140,7 @@ export default function App() {
       <Controls
         showDetails={showDetails}
         onReplay={() => {
+          play({ restart: true })
           requestAnimationFrame(() => runTimeline())
         }}
       />
@@ -211,7 +212,7 @@ export default function App() {
               setNeedsTap(false)
               scheduleCeremonyText()
               sequenceRef.current?.playFromStart()
-              play({ restart: true })
+              play()
             }}
           >
             اضغط لتشغيل الدعوة
