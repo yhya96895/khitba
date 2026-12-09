@@ -83,20 +83,45 @@ body {
   background-repeat: no-repeat;
 }
 
-/* خلفية الحديقة — دائماً خلف الفيديو */
+/* نفس خلفية صفحة التفاصيل (صورة + تدرجات) */
+.garden-backdrop {
+  background-color: #3d5a45;
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+}
+
+.garden-backdrop::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 8% 92%, rgba(220, 120, 160, 0.28) 0%, transparent 38%),
+    radial-gradient(circle at 92% 88%, rgba(210, 100, 140, 0.26) 0%, transparent 36%),
+    radial-gradient(circle at 50% 78%, rgba(100, 160, 110, 0.12) 0%, transparent 50%);
+  pointer-events: none;
+}
+
+.garden-backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.22) 0%,
+    rgba(0, 0, 0, 0.05) 40%,
+    rgba(0, 0, 0, 0.12) 65%,
+    rgba(0, 0, 0, 0.28) 100%
+  );
+  pointer-events: none;
+}
+
 .stage-garden {
   position: absolute;
   inset: 0;
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
-}
-
-.stage-garden-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center center;
 }
 
 .video-crop-shell {
@@ -113,13 +138,9 @@ body {
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   object-position: center center;
-  background-color: #3d5a45;
-  background-image: var(--stage-bg-image, none);
-  background-size: cover;
-  background-position: center center;
-  background-repeat: no-repeat;
+  background: transparent;
   clip-path: inset(
     var(--video-inset-top) var(--video-inset-x) var(--video-inset-bottom)
       var(--video-inset-x)
@@ -464,36 +485,6 @@ body {
   position: absolute;
   inset: 0;
   z-index: 0;
-  background-color: #3d5a45;
-  background-size: cover;
-  background-position: center center;
-  background-repeat: no-repeat;
-}
-
-/* إبراز الورد والحديقة مع إبقاء النص واضحاً */
-.details-panel-bg::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(circle at 8% 92%, rgba(220, 120, 160, 0.28) 0%, transparent 38%),
-    radial-gradient(circle at 92% 88%, rgba(210, 100, 140, 0.26) 0%, transparent 36%),
-    radial-gradient(circle at 50% 78%, rgba(100, 160, 110, 0.12) 0%, transparent 50%);
-  pointer-events: none;
-}
-
-.details-panel-bg::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    180deg,
-    rgba(0, 0, 0, 0.22) 0%,
-    rgba(0, 0, 0, 0.05) 40%,
-    rgba(0, 0, 0, 0.12) 65%,
-    rgba(0, 0, 0, 0.28) 100%
-  );
-  pointer-events: none;
 }
 
 .details-panel .details-close,

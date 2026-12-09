@@ -19,14 +19,11 @@
     </div>
 
     <main class="stage">
-      <div class="stage-garden" aria-hidden="true">
-        <img
-          class="stage-garden-img"
-          src="assets/details-garden.jpg"
-          alt=""
-          decoding="async"
-        />
-      </div>
+      <div
+        id="stage-garden"
+        class="stage-garden garden-backdrop"
+        aria-hidden="true"
+      ></div>
       <div class="video-crop-shell" aria-hidden="true">
         <video
           id="video-a"
@@ -74,7 +71,7 @@
 
       <div id="details-panel" class="details-panel" role="dialog" aria-hidden="true">
         <div
-          class="details-panel-bg"
+          class="details-panel-bg garden-backdrop"
           id="details-bg"
           aria-hidden="true"
         ></div>

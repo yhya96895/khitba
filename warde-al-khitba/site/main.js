@@ -66,10 +66,7 @@
     document.documentElement.style.setProperty("--stage-bg-image", detailsBg)
     $("details-bg").style.backgroundImage = detailsBg
     $("details-panel").style.backgroundImage = detailsBg
-    const gardenImg = document.querySelector(".stage-garden-img")
-    if (gardenImg && gardenImg.getAttribute("src") !== C.detailsBackground) {
-      gardenImg.setAttribute("src", C.detailsBackground)
-    }
+    $("stage-garden").style.backgroundImage = detailsBg
     const preloadGarden = new Image()
     preloadGarden.src = C.detailsBackground
     $("ev-hijri").textContent = C.event.hijriDate
