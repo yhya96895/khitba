@@ -18,16 +18,32 @@
     el.classList.add("is-hidden")
   }
 
-  function waitForFirstTouch() {
-    return new Promise((resolve) => {
+  async function playVideoWithRetries(video) {
+    for (let attempt = 0; attempt < 8; attempt++) {
+      try {
+        await video.play()
+        return
+      } catch {
+        await new Promise((r) => setTimeout(r, 180))
+      }
+    }
+    await new Promise((resolve) => {
       const unlock = () => {
-        document.removeEventListener("touchstart", unlock)
-        document.removeEventListener("click", unlock)
+        document.removeEventListener("touchstart", unlock, true)
         resolve()
       }
-      document.addEventListener("touchstart", unlock, { once: true, passive: true })
-      document.addEventListener("click", unlock, { once: true })
+      document.addEventListener("touchstart", unlock, { once: true, passive: true, capture: true })
     })
+    await video.play()
+  }
+
+  function unlockAudioOnFirstTouch() {
+    const unlock = () => {
+      document.removeEventListener("touchstart", unlock, true)
+      if (ceremonyAudio?.paused) startAudio(false)
+      if (activeVideo.paused && videosRunning) void playVideoWithRetries(activeVideo)
+    }
+    document.addEventListener("touchstart", unlock, { passive: true, capture: true })
   }
 
   function clearCeremonyTimers() {
@@ -152,12 +168,7 @@
 
       await loadVideoToTime(activeVideo, first, 0)
       prefetchClip(standbyVideo, second, 0)
-      try {
-        await activeVideo.play()
-      } catch {
-        await waitForFirstTouch()
-        await activeVideo.play()
-      }
+      await playVideoWithRetries(activeVideo)
 
       await waitUntil(activeVideo, 0, true)
       await crossfadeTo(second, 0)
@@ -272,6 +283,7 @@
     $("details-btn").addEventListener("click", openDetails)
     $("details-close").addEventListener("click", closeDetails)
 
+    unlockAudioOnFirstTouch()
     beginCeremony(false)
   }
 
