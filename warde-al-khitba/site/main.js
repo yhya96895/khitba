@@ -63,6 +63,7 @@
     $("details-btn").textContent = C.ui.detailsBtn
     $("details-title").textContent = `${C.groomName} و${C.brideName}`
     const detailsBg = `url("${C.detailsBackground}")`
+    document.documentElement.style.setProperty("--stage-bg-image", detailsBg)
     $("details-bg").style.backgroundImage = detailsBg
     $("details-panel").style.backgroundImage = detailsBg
     const preloadGarden = new Image()

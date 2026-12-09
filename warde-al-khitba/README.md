@@ -19,7 +19,7 @@ cd warde-al-khitba
 npm run dev
 ```
 
-افتح **http://localhost:5173/**
+افتح **http://localhost:5173/** فقط — لا تستخدم **Go Live** على `site/index.html` (مسارات الفيديو لن تعمل).
 
 ## البناء
 
