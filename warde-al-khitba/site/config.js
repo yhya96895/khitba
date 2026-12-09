@@ -39,5 +39,6 @@ window.INVITATION = {
   ui: {
     replay: "إعادة العرض",
     detailsBtn: "تفاصيل الحفل",
+    tapToStart: "اضغط لفتح الدعوة",
   },
 }

@@ -24,10 +24,57 @@
 
 @media (pointer: coarse) {
   :root {
-    /* هواتف — قص عمودي إضافي (~1 سم) لإخفاء شعار LUMA */
-    --video-inset-top: calc(10% + 1cm);
-    --video-inset-bottom: calc(11% + 1cm);
+    /* هواتف — قص 2 سم من الأعلى و 1 سم من الأسفل لإخفاء شعار LUMA */
+    --video-inset-top: calc(10% + 2cm);
+    --video-inset-bottom: calc(8% + 1cm);
   }
+}
+
+html.is-mobile {
+  --hero-text-top: calc(clamp(1.1rem, 6.5vh, 2.75rem) + 0.25cm);
+  --invite-hero-top: calc(var(--hero-text-top) + 0.1cm);
+  --invite-closing-top: calc(49% - 1.25cm);
+  --couple-head-top: calc(51% - 2.75cm);
+  --groom-name-x: 66%;
+  --bride-name-x: 34%;
+  --couple-name-lift: 0.95cm;
+}
+
+html.is-mobile .opening-script {
+  width: min(92vw, 28rem);
+}
+
+html.is-mobile .bismillah-hero {
+  font-size: clamp(1.55rem, 7.8vw, 2.85rem);
+  line-height: 1.4;
+}
+
+html.is-mobile .quran-aya {
+  font-size: clamp(0.95rem, 3.9vw, 1.55rem);
+  line-height: 1.72;
+}
+
+html.is-mobile .invite-hero,
+html.is-mobile .invite-closing-hero {
+  width: min(92vw, 36rem);
+  padding: 0 0.5rem;
+}
+
+html.is-mobile .invite-hero-line {
+  white-space: normal;
+  font-size: clamp(1.45rem, 6.2vw, 2.6rem);
+  line-height: 1.38;
+}
+
+html.is-mobile .couple-name {
+  font-size: clamp(1.45rem, 6.8vw, 2.55rem);
+  max-width: 38vw;
+  padding-left: 0.2rem;
+  padding-right: 0.2rem;
+}
+
+html.is-mobile .couple-name-heart {
+  font-size: clamp(1.35rem, 5.8vw, 2.2rem);
 }
 
 *,
@@ -385,39 +432,59 @@ body {
   }
 }
 
-.tap-to-play {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  z-index: 20;
-  transform: translate(-50%, -50%);
-  padding: 0.85rem 1.5rem;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 248, 240, 0.4);
-  background: rgba(0, 0, 0, 0.65);
-  color: var(--text-cream);
-  font-family: var(--font-ui);
-  font-size: 1rem;
-  cursor: pointer;
-}
-
-.tap-to-play--cover {
+.start-gate {
+  position: fixed;
   inset: 0;
-  left: 0;
-  top: 0;
-  z-index: 100;
+  z-index: 200;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  transform: none;
-  border-radius: 0;
-  border: none;
-  background: rgba(0, 0, 0, 0.92);
-  font-size: 1.15rem;
+  padding: clamp(1.25rem, 5vw, 2rem);
+  background-color: #3d5a45;
+  background-size: cover;
+  background-position: center center;
   -webkit-tap-highlight-color: transparent;
+}
+
+.start-gate-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+  text-align: center;
+  max-width: min(92vw, 22rem);
+}
+
+.start-gate-ornament {
+  margin: 0;
+  font-size: clamp(1.25rem, 5vw, 1.65rem);
+  color: var(--gold-bright);
+  opacity: 0.92;
+  text-shadow: 0 0 20px rgba(201, 162, 39, 0.45);
+}
+
+.start-btn {
+  font-family: var(--font-ui);
+  font-size: clamp(1.05rem, 4.2vw, 1.25rem);
+  font-weight: 700;
+  width: 100%;
+  margin: 0;
+  padding: 0.95rem 1.5rem;
+  border-radius: 999px;
+  border: 1px solid rgba(244, 228, 166, 0.55);
+  background: rgba(15, 30, 22, 0.72);
+  color: var(--gold-bright);
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  box-shadow:
+    0 10px 36px rgba(0, 0, 0, 0.45),
+    inset 0 0 0 1px rgba(255, 248, 240, 0.06);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.75);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.start-btn:active {
+  transform: scale(0.98);
 }
 
 .invitation-screen {

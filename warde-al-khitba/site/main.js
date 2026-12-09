@@ -60,12 +60,14 @@
     $("text-bride").textContent = C.brideName
     $("replay-btn").textContent = C.ui.replay
     $("details-btn").textContent = C.ui.detailsBtn
+    $("start-btn").textContent = C.ui.tapToStart
     $("details-title").textContent = `${C.groomName} و${C.brideName}`
     const detailsBg = `url("${C.detailsBackground}")`
     document.documentElement.style.setProperty("--stage-bg-image", detailsBg)
     $("details-bg").style.backgroundImage = detailsBg
     $("details-panel").style.backgroundImage = detailsBg
     $("stage-garden").style.backgroundImage = detailsBg
+    $("start-gate").style.backgroundImage = detailsBg
     const preloadGarden = new Image()
     preloadGarden.src = C.detailsBackground
     $("ev-hijri").textContent = C.event.hijriDate
@@ -210,16 +212,22 @@
     startAudio(true)
   }
 
-  function bindMobileAudioUnlock() {
-    const unlock = () => {
-      document.removeEventListener("touchstart", unlock, true)
-      document.removeEventListener("touchend", unlock, true)
-      document.removeEventListener("click", unlock, true)
-      startAudioFromUserGesture()
+  function dismissStartGateAndBegin() {
+    hide($("start-gate"))
+    startAudioFromUserGesture()
+    beginCeremony(false, { withAudio: false })
+  }
+
+  function bindStartGate() {
+    const btn = $("start-btn")
+    let started = false
+    const go = (e) => {
+      if (started) return
+      started = true
+      e.preventDefault()
+      dismissStartGateAndBegin()
     }
-    document.addEventListener("touchstart", unlock, { capture: true, passive: true })
-    document.addEventListener("touchend", unlock, { capture: true, passive: true })
-    document.addEventListener("click", unlock, { capture: true })
+    btn.addEventListener("pointerup", go, { once: true })
   }
 
   function scheduleOpeningText() {
@@ -304,18 +312,9 @@
 
     if (mobile) {
       document.documentElement.classList.add("is-mobile")
-      bindMobileAudioUnlock()
-    }
-
-    const stage = document.querySelector(".stage")
-    if (stage) {
-      stage.addEventListener(
-        "touchstart",
-        () => {
-          startAudioFromUserGesture()
-        },
-        { passive: true, capture: true },
-      )
+      show($("start-gate"))
+      bindStartGate()
+      prefetchClip(videoA, C.videos.first, 0)
     }
 
     $("replay-btn").addEventListener("click", () => {
@@ -330,9 +329,7 @@
 
     $("details-close").addEventListener("click", closeDetails)
 
-    if (mobile) {
-      beginCeremony(false, { withAudio: false })
-    } else {
+    if (!mobile) {
       beginCeremony(false, { withAudio: true })
     }
   }
